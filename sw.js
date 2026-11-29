@@ -1,5 +1,5 @@
 // Offline shell for the Kitchen app. Bump V when files change.
-const V = 'kitchen-v2';
+const V = 'kitchen-v3';
 const CORE = ['./', 'index.html', 'config.js', 'supabase.js', 'us.jpg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
