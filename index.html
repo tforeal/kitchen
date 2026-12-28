@@ -468,6 +468,18 @@ dialog{background-color:var(--surface);background-image:var(--linen)}
 .lcard h1{color:#fffaf0}
 .lcard input{background:#fffbf3;color:var(--ink)}
 @media(min-width:700px){.lcard{background:#fffbf3;color:var(--ink);background-image:var(--linen);outline:1.5px dashed var(--stitch);outline-offset:-9px}.lcard h1{color:var(--ink)}.lcard input{background:#fff;border:1.5px solid var(--line)}}
+
+/* home header (replaces photo hero) */
+.hhead{padding:6px 2px 4px;margin-bottom:14px}
+.hhead .greet{font:700 26px/1 Caveat,cursive;color:var(--teal)}
+.hhead h1{font-size:clamp(30px,4.4vw,42px);font-weight:800;margin:4px 0 14px;color:var(--ink)}
+.hsearch{display:flex;width:100%}
+.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.hstat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:16px;background:var(--surface);outline:1.5px dashed var(--stitch);outline-offset:-5px;font-size:12px;color:var(--muted);text-align:left;line-height:1.2}
+.hstat b{font:800 22px/1 Fraunces,serif;color:var(--ink)}
+.hstat:nth-child(1){background:var(--butter)}.hstat:nth-child(2){background:var(--sage)}.hstat:nth-child(3){background:var(--blush)}.hstat:nth-child(4){background:var(--peach)}
+@media(max-width:520px){.hstats{gap:6px}.hstat{padding:9px 8px 8px;font-size:11px}.hstat b{font-size:20px}}
+@media(min-width:900px){.top{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -779,7 +791,11 @@ function renderHome(){const now=new Date(),hr=now.getHours();const greet=hr<5?'L
  const made=every.filter(r=>lastMade(r.id)).sort((a,b)=>lastMade(a.id).localeCompare(lastMade(b.id)));
  const fresh=every.filter(r=>!lastMade(r.id)&&(r.cat==='Dinners'||r.cat==='Soups'));
  const names=new Set(CUSTOM.map(c=>c.name.toLowerCase()));const todo=TODO.filter(t=>!names.has(t[0].toLowerCase()));
- $('#view').innerHTML=`<div class="top"><div class="hero"><img src="us.jpg" alt="Tyler and Daisey with their dog downtown"><div class="hero-in"><div class="greet">${greet}${who&&who!=='Both of us'?', '+esc(who):''}</div><h1>Tyler &amp; Daisey's Kitchen</h1><div class="sub">${every.length} recipes · ${madeM} meal${madeM===1?'':'s'} made this month</div></div></div>
+ const wkP=PLAN[ymd(monday(new Date()))];const planned=wkP?Object.values(wkP.days).flat().length:0;const onList=LIST.items.filter(i=>!i.done).length;
+ $('#view').innerHTML=`<header class="hhead"><div class="greet">${greet}${who&&who!=='Both of us'?', '+esc(who):''}</div><h1>Tyler &amp; Daisey's Kitchen</h1>
+  <form id="homeSearch" class="search hsearch" role="search">${ic('search')}<input id="hq" type="search" enterkeyhint="search" placeholder="What are we making? Or what's in the fridge" aria-label="Search recipes"></form>
+  <div class="hstats"><button class="hstat" data-a="go" data-v="recipes"><b>${every.length}</b>recipes</button><button class="hstat" data-a="go" data-v="plan"><b>${planned}</b>planned</button><button class="hstat" data-a="go" data-v="list"><b>${onList}</b>on the list</button><button class="hstat"><b>${madeM}</b>made this month</button></div></header>
+  <div class="top">
   <div class="card tonight"><span class="lbl">Tonight · ${now.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</span>${tn}<div class="who"><span>Who's cooking?</span><div class="seg">${whoSeg()}</div></div></div></div>
  <div class="sh"><h3>This week</h3><button class="link" data-a="go" data-v="plan">Open plan</button></div><div class="days">${days}</div>
  <div class="sh"><h3>Our favorites</h3>${favs.length?'<button class="link" data-a="favs">See all</button>':''}</div>${favs.length?`<div class="row">${favs.map(mini).join('')}</div>`:'<div class="empty">Tap the heart on any recipe you love and it lands here.</div>'}
@@ -1012,6 +1028,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  }});
 document.addEventListener('change',e=>{const c=e.target;if(c.dataset.chk!==undefined)checked[c.dataset.chk]=c.checked});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='homeSearch'){q=$('#hq').value.trim();go('recipes');return}
  if(f.id==='noteForm'){const t=$('#noteIn').value.trim().slice(0,500);if(!t)return;$('#noteIn').value='';writeMeta(cur.id,{notes:(meta(cur.id).notes||[]).concat({t,by:WHO.includes(who)&&who!=='Both of us'?who:'',d:today()})});drawRec()}
  if(f.id==='listAdd'){const t=$('#listIn').value.trim().slice(0,200);if(!t)return;LIST.items.push({t,done:false,r:''});writeList();setTimeout(()=>$('#listIn')?.focus(),0)}
  if(f.id==='planForm'){const t=$('#pText').value.trim().slice(0,120);if(!pickId&&!t){toast('Pick a recipe or type something');return}
