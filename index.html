@@ -1092,7 +1092,9 @@ const sampleImpl={async json(prompt,o={}){const images=[];if(o.images)for(const 
 
 // ---------- BOOT ----------
 {const h=location.hash.slice(1);view=TITLES[h]?h:'home';render();if(h&&!TITLES[h]&&byId(h))openRec(h)}
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,30*60*1000)}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloaded)return;reloaded=true;if(!document.querySelector('#cook.on'))location.reload()})}
 const setSync=t=>{syncMsg=t;const e=$('#sync');if(e)e.textContent=t};
 function showLogin(msg){const L=$('#login');L.hidden=false;$('#lErr').textContent=msg||'';setTimeout(()=>$('#lEmail').focus(),50)}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#lBtn');btn.disabled=true;$('#lErr').textContent='';

@@ -1,5 +1,5 @@
 // Offline shell for the Kitchen app. Bump V when files change.
-const V = 'kitchen-v5';
+const V = 'kitchen-v6';
 const CORE = ['./', 'index.html', 'config.js', 'supabase.js', 'us.jpg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     // Page and config: network first so updates show up, cache when offline.
     if (req.mode === 'navigate' || u.pathname.endsWith('.html') || u.pathname.endsWith('config.js') || u.pathname.endsWith('/')) {
-      e.respondWith(fetch(req).then(r => put(req, r)).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
+      e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => put(req, r)).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
       return;
     }
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => put(req, res))));
